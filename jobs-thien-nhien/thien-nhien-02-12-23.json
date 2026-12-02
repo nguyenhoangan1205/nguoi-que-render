@@ -1,0 +1,91 @@
+{
+  "ten": "thien-nhien-02-12-23",
+  "nguon": {
+    "repo": "nguyenhoangan1205/thien-nhien-hung-vy",
+    "nhanh": "main",
+    "commit": "60253ca64c59b015e028684aaad1d6a891da76c3"
+  },
+  "nguyen_lieu": "nguyen-lieu/thien-nhien-02-12-23",
+  "phim": [
+    {
+      "ten_phim": "buoc-chan-giua-rung-gia-02-12",
+      "preset": "di-bo-nguyen-sinh-03",
+      "tieu_de": "Bước Chân Giữa Rừng Già",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "buoc-chan-giua-rung-gia-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "dai-ngan-xanh-tham-02-12",
+      "preset": "di-bo-nguyen-sinh-02",
+      "tieu_de": "Đại Ngàn Xanh Thẳm",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "dai-ngan-xanh-tham-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "giua-long-rung-xanh-02-12",
+      "preset": "di-bo-nguyen-sinh-09",
+      "tieu_de": "Giữa Lòng Rừng Xanh",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "giua-long-rung-xanh-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "lac-vao-rung-nguyen-sinh-02-12",
+      "preset": "di-bo-nguyen-sinh-01",
+      "tieu_de": "Lạc Vào Rừng Nguyên Sinh",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "lac-vao-rung-nguyen-sinh-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "loi-nho-dai-ngan-02-12",
+      "preset": "di-bo-nguyen-sinh-07",
+      "tieu_de": "Lối Nhỏ Đại Ngàn",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "loi-nho-dai-ngan-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "nghe-rung-ke-chuyen-02-12",
+      "preset": "di-bo-nguyen-sinh-08",
+      "tieu_de": "Nghe Rừng Kể Chuyện",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "nghe-rung-ke-chuyen-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "rung-gia-thanh-than-02-12",
+      "preset": "di-bo-nguyen-sinh-10",
+      "tieu_de": "Rừng Già Thanh Thản",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "rung-gia-thanh-than-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "rung-nguyen-sinh-yen-a-02-12",
+      "preset": "di-bo-nguyen-sinh-06",
+      "tieu_de": "Rừng Nguyên Sinh Yên Ả",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "rung-nguyen-sinh-yen-a-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "rung-sau-goi-ten-02-12",
+      "preset": "di-bo-nguyen-sinh-04",
+      "tieu_de": "Rừng Sâu Gọi Tên",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "rung-sau-goi-ten-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "tha-hon-giua-ngan-xanh-02-12",
+      "preset": "di-bo-nguyen-sinh-05",
+      "tieu_de": "Thả Hồn Giữa Ngàn Xanh",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "tha-hon-giua-ngan-xanh-02-12.tar.gz"
+    }
+  ]
+}
