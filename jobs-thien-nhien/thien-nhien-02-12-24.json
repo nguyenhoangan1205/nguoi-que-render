@@ -1,0 +1,91 @@
+{
+  "ten": "thien-nhien-02-12-24",
+  "nguon": {
+    "repo": "nguyenhoangan1205/thien-nhien-hung-vy",
+    "nhanh": "main",
+    "commit": "2469af96690e314277c1af37d4e9333a6254c0c7"
+  },
+  "nguyen_lieu": "nguyen-lieu/thien-nhien-02-12-24",
+  "phim": [
+    {
+      "ten_phim": "buoc-chan-trong-rung-xanh-02-12",
+      "preset": "di-bo-rung-4k-02",
+      "tieu_de": "Bước Chân Trong Rừng Xanh",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "buoc-chan-trong-rung-xanh-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "con-duong-xuyen-rung-02-12",
+      "preset": "di-bo-rung-4k-05",
+      "tieu_de": "Con Đường Xuyên Rừng",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "con-duong-xuyen-rung-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "di-cham-giua-rung-02-12",
+      "preset": "di-bo-rung-4k-09",
+      "tieu_de": "Đi Chậm Giữa Rừng",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "di-cham-giua-rung-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "di-giua-rung-binh-yen-02-12",
+      "preset": "di-bo-rung-4k-04",
+      "tieu_de": "Đi Giữa Rừng Bình Yên",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "di-giua-rung-binh-yen-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "loi-mon-giua-ngan-cay-02-12",
+      "preset": "di-bo-rung-4k-03",
+      "tieu_de": "Lối Mòn Giữa Ngàn Cây",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "loi-mon-giua-ngan-cay-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "mot-minh-giua-dai-ngan-02-12",
+      "preset": "di-bo-rung-4k-06",
+      "tieu_de": "Một Mình Giữa Đại Ngàn",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "mot-minh-giua-dai-ngan-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "nhe-nhang-duong-rung-02-12",
+      "preset": "di-bo-rung-4k-08",
+      "tieu_de": "Nhẹ Nhàng Đường Rừng",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "nhe-nhang-duong-rung-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "rung-xanh-don-buoc-02-12",
+      "preset": "di-bo-rung-4k-07",
+      "tieu_de": "Rừng Xanh Đón Bước",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "rung-xanh-don-buoc-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "thong-tha-duong-rung-02-12",
+      "preset": "di-bo-rung-4k-01",
+      "tieu_de": "Thong Thả Đường Rừng",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "thong-tha-duong-rung-02-12.tar.gz"
+    },
+    {
+      "ten_phim": "ve-voi-rung-xanh-02-12",
+      "preset": "di-bo-rung-4k-10",
+      "tieu_de": "Về Với Rừng Xanh",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "ve-voi-rung-xanh-02-12.tar.gz"
+    }
+  ]
+}
