@@ -1,0 +1,15 @@
+{
+  "ten": "canh-cua-tro-ve",
+  "nguon": {
+    "repo": "nguyenhoangan1205/nguoi-que-video",
+    "nhanh": "film/canh-cua-tro-ve-01",
+    "commit": "19962a3e23db3eb4513690e30c3de8937d148cd9"
+  },
+  "gui_luc": "2026-12-21T03:00:57.839Z",
+  "phim": {
+    "title": "Cánh cửa trở về",
+    "engine": "code",
+    "comp": "VeNha",
+    "timeline": "src/ve-nha.json"
+  }
+}
