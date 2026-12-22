@@ -1,0 +1,51 @@
+{
+  "ten": "thien-nhien-22-12-25",
+  "nguon": {
+    "repo": "nguyenhoangan1205/thien-nhien-hung-vy",
+    "nhanh": "main",
+    "commit": "94d8b1fbd78e0f682d368fa6076e0c890fbe9d5c"
+  },
+  "nguyen_lieu": "nguyen-lieu/thien-nhien-22-12-25",
+  "phim": [
+    {
+      "ten_phim": "di-cham-qua-rung-gia-22-12",
+      "preset": "di-bo-nguyen-sinh-nhe-03",
+      "tieu_de": "Đi Chậm Qua Rừng Già",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "di-cham-qua-rung-gia-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "mot-minh-voi-rung-xanh-22-12",
+      "preset": "di-bo-nguyen-sinh-nhe-05",
+      "tieu_de": "Một Mình Với Rừng Xanh",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "mot-minh-voi-rung-xanh-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "reu-xanh-duoi-buoc-chan-22-12",
+      "preset": "di-bo-nguyen-sinh-nhe-02",
+      "tieu_de": "Rêu Xanh Dưới Bước Chân",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "reu-xanh-duoi-buoc-chan-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "sang-som-giua-dai-ngan-22-12",
+      "preset": "di-bo-nguyen-sinh-nhe-01",
+      "tieu_de": "Sáng Sớm Giữa Đại Ngàn",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "sang-som-giua-dai-ngan-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "tan-la-che-loi-nho-22-12",
+      "preset": "di-bo-nguyen-sinh-nhe-04",
+      "tieu_de": "Tán Lá Che Lối Nhỏ",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "tan-la-che-loi-nho-22-12.tar.gz"
+    }
+  ]
+}
