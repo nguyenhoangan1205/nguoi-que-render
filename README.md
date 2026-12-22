@@ -193,6 +193,9 @@ Lần đầu chạy, script tự cài seek2mp4 vào `tools/.render/` (không đ�
 khoảng 160 MB — kể cả khi phim này render bằng Hyperframes. seek2mp4 chạy Chromium **không có lớp cách ly (sandbox)**,
 nên chỉ render phim của mình, đừng render trang lạ tải từ nơi khác về.
 
+Trên Windows, repo nằm trong thư mục có dấu cách hay dấu tiếng Việt đều được, nhưng **đừng để dấu `%` trong đường dẫn repo**:
+seek2mp4 sẽ dừng ở bước dò GPU (`GPU probe timed out after 60s`) dù máy vẫn có GPU.
+
 ## Cài đặt (một lần)
 
 Cần một token tên `RENDER_TOKEN` đặt ở **cả ba repo** (Settings → Secrets and variables → Actions → New repository secret). Tạo token tại GitHub → Settings → Developer settings → Fine-grained tokens, chọn các repo `nguoi-que-video`, `lam-phim-ve-tay` và `nguoi-que-render`, quyền **Contents: Read and write**.

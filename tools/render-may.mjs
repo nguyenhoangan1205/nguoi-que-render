@@ -9,7 +9,7 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync, renameSync, rmSync } from "node:fs";
-import { dirname, join, resolve, basename, extname } from "node:path";
+import { delimiter, dirname, join, resolve, basename, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const THU_MUC_SCRIPT = dirname(fileURLToPath(import.meta.url));
@@ -43,6 +43,8 @@ function chay(lenh, thamSo, { imLang = false, batLoi = true, thuMuc } = {}) {
     if (!batLoi) return { ma: 127, ra: "" };
     thoat(`không tìm thấy lệnh "${lenh}" trên máy này.`);
   }
+  // Lỗi khác ngay lúc gọi lệnh (EINVAL, EACCES...) thì không có mã thoát, phải in lý do kẻo chỉ thấy "mã null".
+  if (batLoi && kq.error) thoat(`không chạy được lệnh "${lenh}": ${kq.error.message}`);
   if (batLoi && kq.status !== 0) {
     if (imLang) console.error((kq.stdout || "") + (kq.stderr || ""));
     thoat(`lệnh "${lenh}" dừng với mã ${kq.status}.`);
@@ -53,6 +55,17 @@ function chay(lenh, thamSo, { imLang = false, batLoi = true, thuMuc } = {}) {
     raChuan: kq.stdout || "",
     raLoi: kq.stderr || "",
   };
+}
+
+// npm và npx trên Windows là file .cmd, mà từ Node 18.20 / 20.12 trở đi spawn không cho chạy thẳng
+// file .cmd nữa (lỗi EINVAL). Không đi vòng qua shell, vì cmd.exe vẫn thay %TEN% trong đường dẫn dù đã bọc nháy
+// và Node 24 in cảnh báo DEP0190. Thay vào đó chạy thẳng file JS của npm bằng node: không phải bọc nháy gì cả.
+function chayNpm(lenh, thamSo, tuyChon) {
+  if (!LA_WINDOWS) return chay(lenh, thamSo, tuyChon);
+  const noiTim = [dirname(process.execPath), ...(process.env.PATH ?? "").split(delimiter).filter(Boolean)];
+  const js = noiTim.map((d) => join(d, "node_modules", "npm", "bin", `${lenh}-cli.js`)).find((f) => existsSync(f));
+  if (!js) thoat(`không tìm thấy ${lenh} trên máy này.`, "Cài lại Node.js từ https://nodejs.org (có sẵn npm).");
+  return chay(process.execPath, [js, ...thamSo], tuyChon);
 }
 
 function giay(t0) {
@@ -213,7 +226,7 @@ function chuanBiSeek2mp4(setupLai) {
     mkdirSync(THU_MUC_CAI, { recursive: true });
     const pkg = join(THU_MUC_CAI, "package.json");
     if (!existsSync(pkg)) writeFileSync(pkg, JSON.stringify({ name: "render-may", private: true }, null, 2) + "\n");
-    chay(LA_WINDOWS ? "npm.cmd" : "npm", ["install", BAN_SEEK2MP4, "--no-audit", "--no-fund"], { thuMuc: THU_MUC_CAI });
+    chayNpm("npm", ["install", BAN_SEEK2MP4, "--no-audit", "--no-fund"], { thuMuc: THU_MUC_CAI });
     if (!existsSync(cli)) thoat("cài seek2mp4 xong mà không thấy file cli.js.");
   }
   // seek2mp4 nhớ kết quả setup theo đường dẫn nó được cài, nên chép hay dời thư mục đi là phải setup lại.
@@ -337,7 +350,7 @@ function chayGiuLoi(thamSo) {
 }
 
 function renderHyperframes(thuMucProject, raTam, crf) {
-  chay(LA_WINDOWS ? "npx.cmd" : "npx", ["-y", "hyperframes", "render", thuMucProject, "-o", raTam, "-q", "delivery", "--crf", String(crf)]);
+  chayNpm("npx", ["-y", "hyperframes", "render", thuMucProject, "-o", raTam, "-q", "delivery", "--crf", String(crf)]);
 }
 
 // Phim hỏng kiểu nguy hiểm nhất là bộ render vẫn báo xong mà khung hình thì đen: footage không lên,
