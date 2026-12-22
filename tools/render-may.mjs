@@ -90,10 +90,11 @@ function docThamSo(argv) {
     intro: 0,
     crf: 20,
     motionBlur: 1,
-    boRender: "seek2mp4", // seek2mp4 | hyperframes
+    boRender: null, // seek2mp4 | hyperframes; để trống thì tự chọn theo trang
     themNgay: true,
     tieng: "auto", // auto | none | <đường dẫn file tiếng>
     setupLai: false,
+    choPhepDen: false,
     chiKiemTra: false,
   };
   const so = (v, ten) => {
@@ -126,6 +127,7 @@ function docThamSo(argv) {
       case "--tieng": t.tieng = tiep(); break;
       case "--khong-ngay": t.themNgay = false; break;
       case "--setup-lai": t.setupLai = true; break;
+      case "--cho-phep-den": t.choPhepDen = true; break;
       case "--kiem-tra": t.chiKiemTra = true; break;
       default:
         if (a.startsWith("-")) thoat(`không hiểu tuỳ chọn "${a}".`, "Xem: node tools/render-may.mjs --giup");
@@ -134,7 +136,9 @@ function docThamSo(argv) {
     }
   }
   if (!["noi", "mo30", "khong"].includes(t.logo)) thoat(`--logo chỉ nhận noi, mo30 hoặc khong (nhận "${t.logo}").`);
-  if (!["seek2mp4", "hyperframes"].includes(t.boRender)) thoat(`--bo-render chỉ nhận seek2mp4 hoặc hyperframes.`);
+  if (t.boRender !== null && !["seek2mp4", "hyperframes"].includes(t.boRender)) {
+    thoat(`--bo-render chỉ nhận seek2mp4 hoặc hyperframes.`);
+  }
   return t;
 }
 
@@ -159,8 +163,11 @@ Tuỳ chọn:
   --tieng auto|none|<file>  Tiếng cho phim: auto lấy tiếng trong trang, hoặc chỉ đường dẫn .mp3/.wav
   --motion-blur <n>   Số mẫu nhoè chuyển động mỗi khung, 1-16 (mặc định 1 = tắt)
   --crf <n>           Mức nén khi render, nhỏ hơn thì nét hơn (mặc định 20)
-  --bo-render <ten>   seek2mp4 (mặc định) hoặc hyperframes để so sánh
+  --bo-render <ten>   Ép dùng seek2mp4 hoặc hyperframes. Để trống thì tự chọn: trang Hyperframes
+                      render bằng Hyperframes (seek2mp4 không chạy được media của nó, phim ra đen),
+                      trang tự lo window.seek(t) render bằng seek2mp4 cho nhanh
   --khong-ngay        Không thêm -<ngay>-<thang> vào tên file
+  --cho-phep-den      Nhận cả phim render ra gần như toàn đen (mặc định coi là hỏng, dừng lại)
   --kiem-tra          Chỉ kiểm tra máy đã đủ đồ chưa rồi thoát
   --setup-lai         Chạy lại bước kiểm tra của seek2mp4
 
@@ -209,8 +216,18 @@ function chuanBiSeek2mp4(setupLai) {
     chay(LA_WINDOWS ? "npm.cmd" : "npm", ["install", BAN_SEEK2MP4, "--no-audit", "--no-fund"], { thuMuc: THU_MUC_CAI });
     if (!existsSync(cli)) thoat("cài seek2mp4 xong mà không thấy file cli.js.");
   }
+  // seek2mp4 nhớ kết quả setup theo đường dẫn nó được cài, nên chép hay dời thư mục đi là phải setup lại.
+  // Ghi luôn đường dẫn vào dấu để biết dấu còn đúng hay không.
   const dauSetup = join(THU_MUC_CAI, ".setup-xong");
-  if (setupLai || !existsSync(dauSetup)) {
+  let daSetup = false;
+  if (existsSync(dauSetup)) {
+    try {
+      daSetup = JSON.parse(readFileSync(dauSetup, "utf8")).cli === cli;
+    } catch {
+      daSetup = false;
+    }
+  }
+  if (setupLai || !daSetup) {
     buoc("Kiểm tra máy bằng seek2mp4 setup (lần đầu tải runtime Electron, khoảng 160 MB)");
     const kq = chay(process.execPath, [cli, "setup", "--json"], { imLang: true, batLoi: false });
     // seek2mp4 in tiến trình tải ra luồng lỗi, chỉ luồng chuẩn mới là JSON.
@@ -229,21 +246,40 @@ function chuanBiSeek2mp4(setupLai) {
       if (c.status !== "ok" && c.detail) nhe(`         ${c.detail.split("\n")[0]}`);
     }
     if (!bao.ok) thoat("máy chưa render được, xem các dòng hỏng ở trên.");
-    writeFileSync(dauSetup, new Date().toISOString() + "\n");
+    writeFileSync(dauSetup, JSON.stringify({ cli, luc: new Date().toISOString() }, null, 2) + "\n");
   }
   return cli;
 }
 
 // ---------------------------------------------------------------- đọc thông số phim
 
-// Lấy data-width / data-height / data-duration ở thẻ gốc của composition Hyperframes.
+// Lấy data-width / data-height / data-duration / data-fps ở thẻ gốc của composition Hyperframes.
+// Phải đọc đúng thẻ mang data-composition-id: mỗi clip trong phim cũng có data-duration riêng,
+// quét cả trang thì dễ vớ phải độ dài của một clip thay vì của cả phim.
 function docThongSoTrang(duongDanHtml) {
   const html = readFileSync(duongDanHtml, "utf8");
+  const theGoc = [...html.matchAll(/<[a-z][^>]*data-composition-id\s*=\s*["']([^"']+)["'][^>]*>/gi)];
+  const chon = theGoc.find((m) => m[1] === "main") ?? theGoc[0];
+  const trongThe = chon ? chon[0] : html;
   const lay = (ten) => {
-    const m = html.match(new RegExp(`data-${ten}\\s*=\\s*["']([^"']+)["']`, "i"));
-    return m ? Number(m[1]) : null;
+    const m = trongThe.match(new RegExp(`data-${ten}\\s*=\\s*["']([^"']+)["']`, "i"));
+    return m && Number.isFinite(Number(m[1])) ? Number(m[1]) : null;
   };
-  return { rong: lay("width"), cao: lay("height"), giay: lay("duration") };
+  if (!chon) canhBao("không thấy thẻ data-composition-id, đang đoán thông số từ cả trang.");
+  return { rong: lay("width"), cao: lay("height"), giay: lay("duration"), fps: lay("fps") };
+}
+
+// Trang Hyperframes có thẻ <video> hoặc <audio> thì seek2mp4 render ra khung hình đen: nó chạy được
+// chữ, CSS và GSAP, nhưng không điều khiển phần phát media mà runtime Hyperframes lo. Thử trên phim
+// thiên nhiên thật (di-cham-qua-rung-gia-22-12) thấy footage rừng mất sạch, phim chỉ còn chữ trên nền đen.
+// Nên trang như vậy mặc định render bằng Hyperframes; seek2mp4 dành cho trang tự lo lấy window.seek(t).
+function tuChonBoRender(duongDanHtml) {
+  const html = readFileSync(duongDanHtml, "utf8");
+  const laHyperframes = /__timelines|data-composition-id/.test(html);
+  const coMedia = /<\s*(video|audio)[\s>]/i.test(html);
+  if (laHyperframes && coMedia) return { ten: "hyperframes", vi: "trang Hyperframes có media, seek2mp4 render ra khung hình đen" };
+  if (laHyperframes) return { ten: "hyperframes", vi: "trang Hyperframes (theo đúng bộ render nó được dựng cho)" };
+  return { ten: "seek2mp4", vi: "trang tự lo window.seek(t)" };
 }
 
 // render.json của gói thiên nhiên có thể ghi fps / kích thước — đọc được thì dùng, không có thì thôi.
@@ -278,11 +314,46 @@ function render(cli, t, vao, raTam) {
   ];
   if (t.motionBlur > 1) thamSo.push("--subframes", String(t.motionBlur));
   if (t.tieng !== "none") thamSo.push("--audio", t.tieng);
-  chay(process.execPath, thamSo);
+  // Giữ lại luồng lỗi để soi: seek2mp4 tải hụt một file thì chỉ cảnh báo rồi vẫn thoát 0,
+  // phim ra thiếu hẳn phần đó mà nhìn mã thoát thì tưởng xong xuôi.
+  let kq = chayGiuLoi(thamSo);
+  if (kq.ma === 3) {
+    // Mã 3 của seek2mp4 nghĩa là chưa setup ở chỗ này (thường do thư mục bị chép hoặc dời).
+    canhBao("seek2mp4 báo chưa setup ở chỗ này, chạy lại setup rồi render tiếp.");
+    chuanBiSeek2mp4(true);
+    kq = chayGiuLoi(thamSo);
+  }
+  if (kq.ma !== 0) thoat(`seek2mp4 render hỏng (mã ${kq.ma}).`);
+  const hut = kq.raLoi.match(/failed to load (\S+)/i);
+  if (hut) thoat(`seek2mp4 không tải được ${hut[1]}, phim sẽ thiếu phần đó nên không nhận.`,
+    "Trang có media thì render bằng --bo-render hyperframes.");
+}
+
+function chayGiuLoi(thamSo) {
+  const kq = spawnSync(process.execPath, thamSo, { stdio: ["ignore", "inherit", "pipe"], encoding: "utf8" });
+  const raLoi = kq.stderr || "";
+  if (raLoi) process.stderr.write(raLoi);
+  return { ma: kq.status, raLoi };
 }
 
 function renderHyperframes(thuMucProject, raTam, crf) {
   chay(LA_WINDOWS ? "npx.cmd" : "npx", ["-y", "hyperframes", "render", thuMucProject, "-o", raTam, "-q", "delivery", "--crf", String(crf)]);
+}
+
+// Phim hỏng kiểu nguy hiểm nhất là bộ render vẫn báo xong mà khung hình thì đen: footage không lên,
+// chỉ còn chữ. Đếm thời lượng đen trước khi đăng; gần như cả phim đen thì dừng lại hỏi người.
+function kiemTraPhimDen(duongDan, giayPhim) {
+  const kq = chay("ffmpeg", ["-v", "info", "-i", duongDan, "-vf", "blackdetect=d=0.5:pic_th=0.98:pix_th=0.10",
+    "-an", "-f", "null", "-"], { imLang: true, batLoi: false });
+  let den = 0;
+  for (const m of kq.ra.matchAll(/black_duration:\s*([\d.]+)/g)) den += Number(m[1]);
+  if (giayPhim > 0 && den >= giayPhim * 0.8) {
+    thoat(
+      `phim render ra đen gần hết (${den.toFixed(1)}/${giayPhim}s), nhiều khả năng footage không lên khung hình.`,
+      "Trang Hyperframes có media thì phải render bằng Hyperframes. Phim vốn tối thật thì thêm --cho-phep-den."
+    );
+  }
+  return den;
 }
 
 function khungHinh(duongDan) {
@@ -354,8 +425,8 @@ function main() {
   buoc("Kiểm tra máy");
   kiemTraNode();
   kiemTraFfmpeg();
-  const cli = t.boRender === "seek2mp4" ? chuanBiSeek2mp4(t.setupLai) : null;
   if (t.chiKiemTra) {
+    chuanBiSeek2mp4(t.setupLai);
     noi(`\n${mau.xanh}Máy đủ đồ để render.${mau.het}`);
     return;
   }
@@ -374,11 +445,19 @@ function main() {
   t.rong ??= tuJson.rong ?? tuTrang.rong;
   t.cao ??= tuJson.cao ?? tuTrang.cao;
   t.giay ??= tuJson.giay ?? tuTrang.giay;
-  t.fps ??= tuJson.fps ?? 30;
+  t.fps ??= tuJson.fps ?? tuTrang.fps ?? 30;
+  if (!tuJson.fps && !tuTrang.fps) canhBao(`trang không ghi data-fps, đang lấy ${t.fps} fps. Sai thì thêm --fps.`);
   for (const [ten, giaTri, co] of [["--rong", t.rong, "chiều rộng"], ["--cao", t.cao, "chiều cao"], ["--giay", t.giay, "độ dài"]]) {
     if (!giaTri) thoat(`không đọc được ${co} của phim.`, `Trang không có data-* nên phải tự ghi, ví dụ ${ten} 1080.`);
   }
   t.ten ??= laThuMuc ? basename(nguon) : basename(nguon, extname(nguon));
+
+  let viSaoBoRender = "An tự chọn";
+  if (t.boRender === null) {
+    const chon = tuChonBoRender(vao);
+    t.boRender = chon.ten;
+    viSaoBoRender = chon.vi;
+  }
 
   const thuMucRa = resolve(t.ra ?? join(process.cwd(), "ra-phim"));
   mkdirSync(thuMucRa, { recursive: true });
@@ -391,6 +470,7 @@ function main() {
   nhe(`phim    ${t.ten}`);
   nhe(`nguồn   ${vao}`);
   nhe(`khung   ${t.rong}x${t.cao} · ${t.fps} fps · ${t.giay}s${t.motionBlur > 1 ? ` · nhoè ${t.motionBlur} mẫu` : ""}`);
+  nhe(`render  ${t.boRender} (${viSaoBoRender})`);
   nhe(`logo    ${t.logo === "khong" ? "không đóng" : t.logo === "mo30" ? "mờ 30% (người que)" : `rõ kèm bóng, hiện từ giây ${t.intro}`}`);
   nhe(`ra      ${ketQua}`);
 
@@ -399,9 +479,10 @@ function main() {
 
   buoc(`Render bằng ${t.boRender}`);
   const t1 = Date.now();
-  if (t.boRender === "seek2mp4") render(cli, t, vao, thoFile);
+  if (t.boRender === "seek2mp4") render(chuanBiSeek2mp4(t.setupLai), t, vao, thoFile);
   else renderHyperframes(thuMucProject, thoFile, t.crf);
   nhe(`xong trong ${giay(t1)} (${(t.giay * t.fps / ((Date.now() - t1) / 1000)).toFixed(1)} khung/giây)`);
+  if (!t.choPhepDen) kiemTraPhimDen(thoFile, doDai(thoFile));
 
   let hienTai = thoFile;
   if (t.logo !== "khong") {

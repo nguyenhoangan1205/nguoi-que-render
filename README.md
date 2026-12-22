@@ -95,9 +95,9 @@ Workflow **Render thiên nhiên** nhận phiếu trong `jobs-thien-nhien/<ten>.j
   `<ten-phim>-<ngay>-<thang>.mp4` kèm `<ten-phim>-<ngay>-<thang>-nguon.txt` (tác giả các clip).
 - Đăng xong thì nhánh `nguyen-lieu/<ten>` tự bị xoá.
 - Ba bước render, đóng logo và nén đều gọi [`tools/render-may.mjs`](tools/render-may.mjs) — đúng script An chạy trên máy,
-  nên phim render ở đâu cũng ra như nhau. Bộ render mặc định là **seek2mp4** (nhanh hơn Hyperframes vài lần);
-  nếu nó hỏng, workflow tự render lại bằng Hyperframes và ghi một dòng ⚠️ vào tóm tắt lần chạy.
-  Muốn ép dùng Hyperframes: **Actions → Render thiên nhiên → Run workflow**, ô "Bộ render".
+  nên phim render ở đâu cũng ra như nhau. Script tự chọn bộ render (phim thiên nhiên là Hyperframes, xem mục
+  "Render trên máy") và từ chối phim render ra đen gần hết. Muốn ép một bộ render để thử:
+  **Actions → Render thiên nhiên → Run workflow**, ô "Bộ render".
 
 Caption đăng phim thiên nhiên ở [`caption-thien-nhien.md`](caption-thien-nhien.md) (đọc) và [`dang-bai.json`](dang-bai.json)
 (app đăng bài quét; có phim thiên nhiên và phim người que đăng qua `jobs-video/`, mỗi mục trỏ link tải ở Releases; bài ảnh châm ngôn/trend lưu ở `hinh-facebook/` của repo
@@ -131,12 +131,7 @@ Render ngay trên máy, ra đúng kết quả như workflow trên GitHub: render
 node tools/render-may.mjs <thư-mục-project | trang.html> [tuỳ chọn]
 ```
 
-Bộ render là [seek2mp4](https://github.com/TongDucThanhNam/seek2mp4): nó mở trang trong Chromium, điều khiển đồng hồ ảo
-rồi đưa thẳng từng khung hình cho bộ mã hoá, không chụp màn hình từng tấm như cách cũ. Nó nhận thẳng project Hyperframes
-(phim thiên nhiên) và bundle Remotion, không phải sửa trang.
-
-**Cần có:** Node.js từ 22.12 và ffmpeg. Lần đầu chạy, script tự cài seek2mp4 vào `tools/.render/` (không đụng tới
-phần còn lại của máy) và tải runtime Electron khoảng 160 MB. Kiểm tra máy đủ đồ chưa:
+**Cần có:** Node.js từ 22.12 và ffmpeg. Kiểm tra máy đủ đồ chưa:
 
 ```bash
 node tools/render-may.mjs --kiem-tra
@@ -144,10 +139,10 @@ node tools/render-may.mjs --kiem-tra
 
 Thiếu ffmpeg thì cài: Windows `winget install Gyan.FFmpeg`, macOS `brew install ffmpeg`, Linux `sudo apt-get install -y ffmpeg`.
 
-**Ví dụ.** Một phim thiên nhiên, logo hiện sau khi tiêu đề mở đầu mờ đi (giây 5), nén cho vừa 28 MB:
+**Ví dụ.** Một phim thiên nhiên, logo hiện sau khi tiêu đề mở đầu mờ đi (giây 5), nén cho vừa 48 MB:
 
 ```bash
-node tools/render-may.mjs du-an/mua-rung-26-10 --intro 5 --max-mb 28
+node tools/render-may.mjs du-an/di-cham-qua-rung-gia-22-12 --intro 5 --max-mb 48
 ```
 
 Một trang HTML rời, không đóng logo:
@@ -156,17 +151,36 @@ Một trang HTML rời, không đóng logo:
 node tools/render-may.mjs trang.html --rong 1080 --cao 1920 --giay 30 --khong-logo
 ```
 
-Khung hình và độ dài tự đọc từ `data-width` / `data-height` / `data-duration` trong `index.html`, hoặc từ `render.json`
-của gói nếu có; trang không có thì phải tự ghi `--rong --cao --giay`. Xem đủ tuỳ chọn bằng `node tools/render-may.mjs --giup`:
-`--logo noi|mo30|khong` (kiểu logo thiên nhiên hay kiểu người que), `--tieng <file.mp3>` (giọng đọc nằm ở file rời),
-`--motion-blur <n>` (nhoè chuyển động), `--bo-render hyperframes` (render bằng Hyperframes để so sánh).
+Khung hình, độ dài và fps tự đọc từ `data-width` / `data-height` / `data-duration` / `data-fps` ở thẻ mang
+`data-composition-id`, hoặc từ `render.json` của gói nếu có; trang không có thì phải tự ghi `--rong --cao --giay --fps`.
+Xem đủ tuỳ chọn bằng `node tools/render-may.mjs --giup`.
 
-**Tốc độ.** Đo trên máy cloud không có GPU (gần giống máy của GitHub Actions), cùng một project 1920x1080, 30 fps, 10 giây:
-seek2mp4 **4,2 giây**, Hyperframes **22,9 giây**; hai bản hình gần như giống hệt (SSIM 0,995). Máy Windows có card NVIDIA
-còn nhanh hơn nhiều vì khung hình không rời GPU; máy Mac và Linux đi đường CPU như số đo ở trên.
+### Hai bộ render, script tự chọn
 
-**Lưu ý.** seek2mp4 chạy Chromium **không có lớp cách ly (sandbox)**, tức là trang chạy gần như một chương trình trên máy.
-Chỉ render phim của mình, đừng render trang lạ tải từ nơi khác về.
+| Trang | Bộ render | Vì sao |
+| --- | --- | --- |
+| Project Hyperframes (phim thiên nhiên) | **Hyperframes** | Đúng bộ render phim được dựng cho |
+| Trang tự lo `window.seek(t)` | **seek2mp4** | Nhanh hơn nhiều, xem bảng dưới |
+
+[seek2mp4](https://github.com/TongDucThanhNam/seek2mp4) mở trang trong Chromium, điều khiển đồng hồ ảo rồi đưa thẳng
+từng khung hình cho bộ mã hoá, không chụp màn hình từng tấm. Trên trang tự lo `window.seek(t)` nó nhanh hơn hẳn:
+
+| Bộ render | Project 1920x1080, 30 fps, 10 giây, không media |
+| --- | --- |
+| Hyperframes | 22,9 giây |
+| seek2mp4 | 4,2 giây |
+
+**Nhưng seek2mp4 chưa render được phim thiên nhiên.** Thử trên phim thật `di-cham-qua-rung-gia-22-12`: chữ, phông và
+hiệu ứng GSAP lên đúng, nhưng thẻ `<video>` chứa footage thì không — phim ra **đen gần hết**, mà seek2mp4 vẫn báo xong.
+Phần phát media của project Hyperframes do runtime của Hyperframes lo, seek2mp4 không điều khiển được. Vì vậy:
+
+- Trang Hyperframes mặc định render bằng Hyperframes. Muốn thử seek2mp4 thì `--bo-render seek2mp4`.
+- Render xong, script **đếm thời lượng đen**; đen từ 80% phim trở lên thì dừng và báo hỏng, không đăng.
+  Phim vốn tối thật thì thêm `--cho-phep-den`.
+
+Lần đầu chạy, script tự cài seek2mp4 vào `tools/.render/` (không đụng tới phần còn lại của máy) và tải runtime Electron
+khoảng 160 MB — kể cả khi phim này render bằng Hyperframes. seek2mp4 chạy Chromium **không có lớp cách ly (sandbox)**,
+nên chỉ render phim của mình, đừng render trang lạ tải từ nơi khác về.
 
 ## Cài đặt (một lần)
 

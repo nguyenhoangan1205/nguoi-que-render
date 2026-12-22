@@ -1,6 +1,8 @@
 # Nhận phiếu render trong jobs-thien-nhien/*.json (do thien-nhien-hung-vy gửi sang), render các phim thiên nhiên
 # song song (mỗi phim một máy), đóng logo Sống Vui, nén cho vừa dung lượng và đăng lên Releases.
 # Ba bước render, logo, nén đều gọi tools/render-may.mjs — cùng một script An chạy trên máy, nên phim ra giống nhau.
+# Script tự chọn bộ render: trang Hyperframes có media thì phải dùng Hyperframes, vì seek2mp4 không
+# điều khiển được phần phát media của nó và render ra khung hình đen (đã thử trên di-cham-qua-rung-gia-22-12).
 # Phiếu: { "ten", "nguon": { "repo", "nhanh", "commit" }, "nguyen_lieu": "<nhánh chứa các gói .tar.gz>",
 #          "phim": [ { "ten_phim", "goi", "tieu_de", "max_mb", "intro_end" } ] }
 # Mỗi gói là một project Hyperframes (index.html + assets/scene.mp4 đã trộn tiếng + render.json + nguon-video.txt).
@@ -18,11 +20,11 @@ on:
         description: "Phiếu cần render lại (vd. jobs-thien-nhien/thien-nhien-26-10-15.json)"
         required: true
       bo_render:
-        description: "Bộ render"
+        description: "Bộ render (tu-chon = để script tự chọn)"
         required: false
-        default: seek2mp4
+        default: tu-chon
         type: choice
-        options: [seek2mp4, hyperframes]
+        options: [tu-chon, hyperframes, seek2mp4]
 
 permissions:
   contents: write
@@ -109,17 +111,11 @@ jobs:
         run: |
           mkdir -p out
           intro="$INTRO"; case "$intro" in ""|null) intro=0 ;; esac
-          bo="$BO_RENDER"; case "$bo" in ""|null) bo=seek2mp4 ;; esac
           tuy_chon=(--ten "$TEN" --ra "$PWD/out" --khong-ngay --intro "$intro")
           if [ -n "$MAX_MB" ] && [ "$MAX_MB" != "null" ]; then tuy_chon+=(--max-mb "$MAX_MB"); fi
-          # seek2mp4 nhanh hơn Hyperframes vài lần, nhưng nếu nó render hỏng thì vẫn phải ra được phim:
-          # thử lại bằng Hyperframes và báo rõ, đừng để cả phiếu trượt.
-          if ! node render/tools/render-may.mjs "du-an/$TEN" "${tuy_chon[@]}" --bo-render "$bo"; then
-            if [ "$bo" != seek2mp4 ]; then exit 1; fi
-            echo "::warning::$TEN: seek2mp4 render hỏng, đang thử lại bằng Hyperframes."
-            echo "- ⚠️ \`$TEN\`: seek2mp4 hỏng, đã render lại bằng Hyperframes." >> "$GITHUB_STEP_SUMMARY"
-            node render/tools/render-may.mjs "du-an/$TEN" "${tuy_chon[@]}" --bo-render hyperframes
-          fi
+          # Để trống thì script tự chọn bộ render theo trang; chỉ ép khi chạy tay để thử.
+          case "$BO_RENDER" in ""|null|tu-chon) ;; *) tuy_chon+=(--bo-render "$BO_RENDER") ;; esac
+          node render/tools/render-may.mjs "du-an/$TEN" "${tuy_chon[@]}"
           cp "du-an/$TEN/nguon-video.txt" "out/$TEN-nguon.txt" 2>/dev/null || true
           ls -la out
 
