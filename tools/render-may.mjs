@@ -9,7 +9,7 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync, renameSync, rmSync } from "node:fs";
-import { dirname, join, resolve, basename, extname } from "node:path";
+import { delimiter, dirname, join, resolve, basename, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const THU_MUC_SCRIPT = dirname(fileURLToPath(import.meta.url));
@@ -33,17 +33,18 @@ function thoat(thongBao, goiY) {
 }
 
 // Chạy một lệnh, in thẳng ra màn hình. Không qua shell nên đường dẫn có dấu cách vẫn chạy đúng trên Windows.
-function chay(lenh, thamSo, { imLang = false, batLoi = true, thuMuc, shell = false } = {}) {
+function chay(lenh, thamSo, { imLang = false, batLoi = true, thuMuc } = {}) {
   const kq = spawnSync(lenh, thamSo, {
     stdio: imLang ? ["ignore", "pipe", "pipe"] : "inherit",
     cwd: thuMuc,
     encoding: "utf8",
-    shell,
   });
   if (kq.error && kq.error.code === "ENOENT") {
     if (!batLoi) return { ma: 127, ra: "" };
     thoat(`không tìm thấy lệnh "${lenh}" trên máy này.`);
   }
+  // Lỗi khác ngay lúc gọi lệnh (EINVAL, EACCES...) thì không có mã thoát, phải in lý do kẻo chỉ thấy "mã null".
+  if (batLoi && kq.error) thoat(`không chạy được lệnh "${lenh}": ${kq.error.message}`);
   if (batLoi && kq.status !== 0) {
     if (imLang) console.error((kq.stdout || "") + (kq.stderr || ""));
     thoat(`lệnh "${lenh}" dừng với mã ${kq.status}.`);
@@ -57,12 +58,14 @@ function chay(lenh, thamSo, { imLang = false, batLoi = true, thuMuc, shell = fal
 }
 
 // npm và npx trên Windows là file .cmd, mà từ Node 18.20 / 20.12 trở đi spawn không cho chạy thẳng
-// file .cmd nữa (lỗi EINVAL), phải qua shell. Qua shell thì đường dẫn có dấu cách lại phải tự bọc nháy —
-// máy An để phim trong thư mục có dấu cách là vấp ngay.
-function chayNpm(lenh, thamSo, tuyChon = {}) {
+// file .cmd nữa (lỗi EINVAL). Không đi vòng qua shell, vì cmd.exe vẫn thay %TEN% trong đường dẫn dù đã bọc nháy
+// và Node 24 in cảnh báo DEP0190. Thay vào đó chạy thẳng file JS của npm bằng node: không phải bọc nháy gì cả.
+function chayNpm(lenh, thamSo, tuyChon) {
   if (!LA_WINDOWS) return chay(lenh, thamSo, tuyChon);
-  const bocNhay = (a) => (/[\s"&|<>^()]/.test(a) ? `"${String(a).replace(/"/g, '""')}"` : a);
-  return chay(`${lenh}.cmd`, thamSo.map(bocNhay), { ...tuyChon, shell: true });
+  const noiTim = [dirname(process.execPath), ...(process.env.PATH ?? "").split(delimiter).filter(Boolean)];
+  const js = noiTim.map((d) => join(d, "node_modules", "npm", "bin", `${lenh}-cli.js`)).find((f) => existsSync(f));
+  if (!js) thoat(`không tìm thấy ${lenh} trên máy này.`, "Cài lại Node.js từ https://nodejs.org (có sẵn npm).");
+  return chay(process.execPath, [js, ...thamSo], tuyChon);
 }
 
 function giay(t0) {
