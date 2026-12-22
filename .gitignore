@@ -1,0 +1,5 @@
+# Bộ render tải về khi chạy tools/render-may.mjs trên máy (seek2mp4 + runtime Electron)
+tools/.render/
+
+# Phim render ra trên máy
+ra-phim/
