@@ -128,3 +128,105 @@ Dừng lại đây một nhịp, nghe suối chảy, rồi nhẹ nhàng bước 
 Đi sâu vào rừng mới nghe rõ tiếng suối, đi sâu vào lòng mới nghe rõ chính mình 💧
 
 #TinhTam #SongNheNhang #DungLaiDeBuocTiep #TiengSuoi #SongVui
+
+# Lô đi bộ rừng nguyên sinh, nhạc nhẹ (22/12)
+
+## Sáng Sớm Giữa Đại Ngàn
+
+Video: https://github.com/nguyenhoangan1205/nguoi-que-render/releases/download/thien-nhien-22-12-25-21/sang-som-giua-dai-ngan-22-12.mp4
+
+<!-- ban-dai: facebook -->
+
+Sáng sớm, rừng còn ướt sương, nắng mới len qua từng tán lá.
+
+Có những buổi sáng mình thức dậy đã thấy việc chồng lên việc. Nhưng rừng thì không vội. Cây cứ lớn, lá cứ xanh, mỗi ngày một chút.
+
+Hôm nay thử bắt đầu chậm lại một nhịp, hít một hơi thật sâu, rồi hãy bước tiếp 🌿
+
+#TinhTam #SongNheNhang #DungLaiDeBuocTiep #RungNguyenSinh #DaiNgan #ThienNhien #ChuaLanh #SongVui
+
+<!-- ban-ngan: tiktok, instagram -->
+
+Rừng không vội, cây cứ lớn mỗi ngày một chút. Sáng nay mình cũng chậm lại một nhịp nhé 🌿
+
+#TinhTam #RungNguyenSinh #ThienNhien #ForestWalk #SongVui
+
+## Rêu Xanh Dưới Bước Chân
+
+Video: https://github.com/nguyenhoangan1205/nguoi-que-render/releases/download/thien-nhien-22-12-25-21/reu-xanh-duoi-buoc-chan-22-12.mp4
+
+<!-- ban-dai: facebook -->
+
+Lối mòn phủ rêu, từng bậc đá cũ nằm im dưới gốc cây già.
+
+Rêu chỉ mọc ở nơi đủ yên và đủ lâu. Lòng người cũng vậy, phải có lúc lặng lại thì mới xanh được.
+
+Đi chậm thôi, nhìn kỹ từng bước chân. Đường dài mấy cũng đi bằng những bước nhỏ 🍃
+
+#TinhTam #SongNheNhang #DungLaiDeBuocTiep #ReuXanh #LoiMon #ThienNhien #ChuaLanh #SongVui
+
+<!-- ban-ngan: tiktok, instagram -->
+
+Rêu chỉ xanh ở nơi đủ yên. Đi chậm thôi, đường dài cũng bằng những bước nhỏ 🍃
+
+#TinhTam #RungNguyenSinh #ThienNhien #ForestWalk #SongVui
+
+## Đi Chậm Qua Rừng Già
+
+Video: https://github.com/nguyenhoangan1205/nguoi-que-render/releases/download/thien-nhien-22-12-25-21/di-cham-qua-rung-gia-22-12.mp4
+
+<!-- ban-dai: facebook -->
+
+Những thân cây đứng đó hàng trăm năm, thân đổ nằm phủ rêu, cây non lại mọc lên bên cạnh.
+
+Rừng già không giữ gì mãi. Cái gì cũ thì nằm xuống, nuôi cái mới lớn lên. Những chuyện đã qua của mình chắc cũng thế, để nó lại phía sau rồi nhẹ người mà đi.
+
+Thong thả thôi, rừng vẫn ở đây 🌲
+
+#TinhTam #SongNheNhang #DungLaiDeBuocTiep #RungGia #RungNguyenSinh #ThienNhien #ChuaLanh #SongVui
+
+<!-- ban-ngan: tiktok, instagram -->
+
+Cái cũ nằm xuống, nuôi cái mới lớn lên. Để chuyện cũ lại phía sau rồi nhẹ người mà đi 🌲
+
+#TinhTam #RungGia #ThienNhien #ForestWalk #SongVui
+
+## Tán Lá Che Lối Nhỏ
+
+Video: https://github.com/nguyenhoangan1205/nguoi-que-render/releases/download/thien-nhien-22-12-25-21/tan-la-che-loi-nho-22-12.mp4
+
+<!-- ban-dai: facebook -->
+
+Nắng lọt qua tán lá thành từng vệt sáng trên lối nhỏ, dương xỉ hai bên đường khẽ đung đưa.
+
+Không phải lúc nào cũng thấy rõ đường phía trước. Có đoạn sáng, có đoạn râm, nhưng cứ đi thì lối sẽ mở ra.
+
+Nghỉ chân một chút dưới bóng cây, rồi mình đi tiếp ☀️
+
+#TinhTam #SongNheNhang #DungLaiDeBuocTiep #TanLa #LoiNho #ThienNhien #ChuaLanh #SongVui
+
+<!-- ban-ngan: tiktok, instagram -->
+
+Có đoạn sáng, có đoạn râm, cứ đi thì lối sẽ mở ra ☀️
+
+#TinhTam #RungNguyenSinh #ThienNhien #ForestWalk #SongVui
+
+## Một Mình Với Rừng Xanh
+
+Video: https://github.com/nguyenhoangan1205/nguoi-que-render/releases/download/thien-nhien-22-12-25-21/mot-minh-voi-rung-xanh-22-12.mp4
+
+<!-- ban-dai: facebook -->
+
+Đi giữa hai vách đá phủ rêu, cuối lối là vũng nước soi bóng cả cánh rừng.
+
+Đôi khi mình cần một mình một chút, không phải vì buồn, mà để nghe lòng mình nói gì. Nước có lặng thì mới soi được bóng cây.
+
+Cho mình vài phút yên tĩnh hôm nay nhé 💧
+
+#TinhTam #SongNheNhang #DungLaiDeBuocTiep #MotMinh #RungXanh #ThienNhien #ChuaLanh #SongVui
+
+<!-- ban-ngan: tiktok, instagram -->
+
+Nước có lặng mới soi được bóng cây. Cho mình vài phút yên tĩnh hôm nay nhé 💧
+
+#TinhTam #RungNguyenSinh #ThienNhien #ForestWalk #SongVui
