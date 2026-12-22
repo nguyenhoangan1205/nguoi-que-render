@@ -33,11 +33,12 @@ function thoat(thongBao, goiY) {
 }
 
 // Chạy một lệnh, in thẳng ra màn hình. Không qua shell nên đường dẫn có dấu cách vẫn chạy đúng trên Windows.
-function chay(lenh, thamSo, { imLang = false, batLoi = true, thuMuc } = {}) {
+function chay(lenh, thamSo, { imLang = false, batLoi = true, thuMuc, shell = false } = {}) {
   const kq = spawnSync(lenh, thamSo, {
     stdio: imLang ? ["ignore", "pipe", "pipe"] : "inherit",
     cwd: thuMuc,
     encoding: "utf8",
+    shell,
   });
   if (kq.error && kq.error.code === "ENOENT") {
     if (!batLoi) return { ma: 127, ra: "" };
@@ -53,6 +54,15 @@ function chay(lenh, thamSo, { imLang = false, batLoi = true, thuMuc } = {}) {
     raChuan: kq.stdout || "",
     raLoi: kq.stderr || "",
   };
+}
+
+// npm và npx trên Windows là file .cmd, mà từ Node 18.20 / 20.12 trở đi spawn không cho chạy thẳng
+// file .cmd nữa (lỗi EINVAL), phải qua shell. Qua shell thì đường dẫn có dấu cách lại phải tự bọc nháy —
+// máy An để phim trong thư mục có dấu cách là vấp ngay.
+function chayNpm(lenh, thamSo, tuyChon = {}) {
+  if (!LA_WINDOWS) return chay(lenh, thamSo, tuyChon);
+  const bocNhay = (a) => (/[\s"&|<>^()]/.test(a) ? `"${String(a).replace(/"/g, '""')}"` : a);
+  return chay(`${lenh}.cmd`, thamSo.map(bocNhay), { ...tuyChon, shell: true });
 }
 
 function giay(t0) {
@@ -213,7 +223,7 @@ function chuanBiSeek2mp4(setupLai) {
     mkdirSync(THU_MUC_CAI, { recursive: true });
     const pkg = join(THU_MUC_CAI, "package.json");
     if (!existsSync(pkg)) writeFileSync(pkg, JSON.stringify({ name: "render-may", private: true }, null, 2) + "\n");
-    chay(LA_WINDOWS ? "npm.cmd" : "npm", ["install", BAN_SEEK2MP4, "--no-audit", "--no-fund"], { thuMuc: THU_MUC_CAI });
+    chayNpm("npm", ["install", BAN_SEEK2MP4, "--no-audit", "--no-fund"], { thuMuc: THU_MUC_CAI });
     if (!existsSync(cli)) thoat("cài seek2mp4 xong mà không thấy file cli.js.");
   }
   // seek2mp4 nhớ kết quả setup theo đường dẫn nó được cài, nên chép hay dời thư mục đi là phải setup lại.
@@ -337,7 +347,7 @@ function chayGiuLoi(thamSo) {
 }
 
 function renderHyperframes(thuMucProject, raTam, crf) {
-  chay(LA_WINDOWS ? "npx.cmd" : "npx", ["-y", "hyperframes", "render", thuMucProject, "-o", raTam, "-q", "delivery", "--crf", String(crf)]);
+  chayNpm("npx", ["-y", "hyperframes", "render", thuMucProject, "-o", raTam, "-q", "delivery", "--crf", String(crf)]);
 }
 
 // Phim hỏng kiểu nguy hiểm nhất là bộ render vẫn báo xong mà khung hình thì đen: footage không lên,
