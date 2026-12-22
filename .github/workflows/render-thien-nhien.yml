@@ -1,5 +1,6 @@
 # Nhận phiếu render trong jobs-thien-nhien/*.json (do thien-nhien-hung-vy gửi sang), render các phim thiên nhiên
 # song song (mỗi phim một máy), đóng logo Sống Vui, nén cho vừa dung lượng và đăng lên Releases.
+# Ba bước render, logo, nén đều gọi tools/render-may.mjs — cùng một script An chạy trên máy, nên phim ra giống nhau.
 # Phiếu: { "ten", "nguon": { "repo", "nhanh", "commit" }, "nguyen_lieu": "<nhánh chứa các gói .tar.gz>",
 #          "phim": [ { "ten_phim", "goi", "tieu_de", "max_mb", "intro_end" } ] }
 # Mỗi gói là một project Hyperframes (index.html + assets/scene.mp4 đã trộn tiếng + render.json + nguon-video.txt).
@@ -16,6 +17,12 @@ on:
       phieu:
         description: "Phiếu cần render lại (vd. jobs-thien-nhien/thien-nhien-26-10-15.json)"
         required: true
+      bo_render:
+        description: "Bộ render"
+        required: false
+        default: seek2mp4
+        type: choice
+        options: [seek2mp4, hyperframes]
 
 permissions:
   contents: write
@@ -62,7 +69,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: render
-          sparse-checkout: logo
+          sparse-checkout: |
+            logo
+            tools
 
       - name: Lấy nguyên liệu
         env:
@@ -83,50 +92,36 @@ jobs:
           curl -sL https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz | tar -xJ -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/ffmpeg-master-latest-linux64-gpl/bin" >> "$GITHUB_PATH"
 
-      - name: Render (Hyperframes)
-        env:
-          TEN: ${{ matrix.phim.ten_phim }}
-        run: |
-          mkdir -p out
-          npx -y hyperframes render "du-an/$TEN" -o "$PWD/out/$TEN.mp4" -q delivery --crf 20 --quiet
-          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "out/$TEN.mp4"
+      # Runtime Electron của seek2mp4 nặng khoảng 160 MB; nhớ lại giữa các lần chạy cho đỡ tải.
+      # Đổi v1 thành v2 nếu muốn ép tải lại bản mới.
+      - name: Nhớ runtime Electron
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/electron
+          key: electron-${{ runner.os }}-v1
 
-      - name: Đóng logo Sống Vui
-        working-directory: out
+      - name: Render, đóng logo và nén
         env:
           TEN: ${{ matrix.phim.ten_phim }}
           INTRO: ${{ matrix.phim.intro_end }}
-        run: |
-          # Logo hiện 85% + bóng mờ tối phía sau để nổi trên nền sáng (nước, trời); góc trên phải, rộng 1/5 cạnh ngắn, cách mép 1/25.
-          # Riêng phim thiên nhiên: logo hiện dần sau khi tiêu đề mở đầu mờ đi (giây $INTRO) để không đè chữ.
-          IFS=, read W H < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$TEN.mp4")
-          m=$(( W < H ? W : H )); lw=$(( m / 5 / 2 * 2 )); pad=$(( m / 25 )); off=$(( m / 360 + 1 )); sh=$(( m / 300 + 1 ))
-          ffmpeg -y -v error -i "$TEN.mp4" -loop 1 -i ../render/logo/logo-song-vui.png -filter_complex \
-            "[1:v]scale=$lw:-1,format=rgba,fade=t=in:st=${INTRO:-0}:d=0.8:alpha=1,split[a][b];[a]colorchannelmixer=rr=0:gg=0:bb=0:aa=0.55,gblur=sigma=$sh[s];[b]colorchannelmixer=aa=0.85[l];[0:v][s]overlay=x=W-w-$pad+$off:y=$pad+$off:shortest=1[t];[t][l]overlay=x=W-w-$pad:y=$pad:shortest=1,format=yuv420p[v]" \
-            -map "[v]" -map 0:a? -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -c:a copy -movflags +faststart logo.mp4
-          mv logo.mp4 "$TEN.mp4"
-
-      - name: Nén cho vừa dung lượng
-        working-directory: out
-        env:
-          TEN: ${{ matrix.phim.ten_phim }}
           MAX_MB: ${{ matrix.phim.max_mb }}
+          BO_RENDER: ${{ inputs.bo_render }}
         run: |
-          size=$(stat -c %s "$TEN.mp4")
-          # max_mb có thể là số thập phân (vd. 48.0) nên so sánh bằng python thay vì $(( )).
-          if [ -n "$MAX_MB" ] && [ "$MAX_MB" != "null" ] && python3 -c "import sys; sys.exit(0 if $size > $MAX_MB * 1048576 else 1)"; then
-            dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$TEN.mp4")
-            kbps=$(python3 -c "print(int($MAX_MB * 8 * 1024 * 0.96 / $dur - 128))")
-            echo "Nén xuống ${MAX_MB}MB (video ${kbps}kbps)"
-            # Chỉ áp -pass cho luồng hình: ffmpeg mới áp "-pass 2" cho cả luồng tiếng rồi báo lỗi
-            # "Error reading log file pass-1.log" vì lượt 1 (-an) không có log cho luồng tiếng.
-            ffmpeg -y -v error -i "$TEN.mp4" -c:v libx264 -preset slow -b:v ${kbps}k -pass:v 1 -passlogfile:v pass -an -f mp4 /dev/null
-            ffmpeg -y -v error -i "$TEN.mp4" -c:v libx264 -preset slow -b:v ${kbps}k -pass:v 2 -passlogfile:v pass \
-              -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart small.mp4
-            mv small.mp4 "$TEN.mp4"
+          mkdir -p out
+          intro="$INTRO"; case "$intro" in ""|null) intro=0 ;; esac
+          bo="$BO_RENDER"; case "$bo" in ""|null) bo=seek2mp4 ;; esac
+          tuy_chon=(--ten "$TEN" --ra "$PWD/out" --khong-ngay --intro "$intro")
+          if [ -n "$MAX_MB" ] && [ "$MAX_MB" != "null" ]; then tuy_chon+=(--max-mb "$MAX_MB"); fi
+          # seek2mp4 nhanh hơn Hyperframes vài lần, nhưng nếu nó render hỏng thì vẫn phải ra được phim:
+          # thử lại bằng Hyperframes và báo rõ, đừng để cả phiếu trượt.
+          if ! node render/tools/render-may.mjs "du-an/$TEN" "${tuy_chon[@]}" --bo-render "$bo"; then
+            if [ "$bo" != seek2mp4 ]; then exit 1; fi
+            echo "::warning::$TEN: seek2mp4 render hỏng, đang thử lại bằng Hyperframes."
+            echo "- ⚠️ \`$TEN\`: seek2mp4 hỏng, đã render lại bằng Hyperframes." >> "$GITHUB_STEP_SUMMARY"
+            node render/tools/render-may.mjs "du-an/$TEN" "${tuy_chon[@]}" --bo-render hyperframes
           fi
-          cp "../du-an/$TEN/nguon-video.txt" "$TEN-nguon.txt" 2>/dev/null || true
-          ls -la
+          cp "du-an/$TEN/nguon-video.txt" "out/$TEN-nguon.txt" 2>/dev/null || true
+          ls -la out
 
       - uses: actions/upload-artifact@v4
         with:

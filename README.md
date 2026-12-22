@@ -94,6 +94,10 @@ Workflow **Render thiên nhiên** nhận phiếu trong `jobs-thien-nhien/<ten>.j
   tiêu đề mở đầu mờ đi), nén cho vừa `max_mb`, rồi đăng tất cả lên một bản Releases `<ten>-<số>`:
   `<ten-phim>-<ngay>-<thang>.mp4` kèm `<ten-phim>-<ngay>-<thang>-nguon.txt` (tác giả các clip).
 - Đăng xong thì nhánh `nguyen-lieu/<ten>` tự bị xoá.
+- Ba bước render, đóng logo và nén đều gọi [`tools/render-may.mjs`](tools/render-may.mjs) — đúng script An chạy trên máy,
+  nên phim render ở đâu cũng ra như nhau. Bộ render mặc định là **seek2mp4** (nhanh hơn Hyperframes vài lần);
+  nếu nó hỏng, workflow tự render lại bằng Hyperframes và ghi một dòng ⚠️ vào tóm tắt lần chạy.
+  Muốn ép dùng Hyperframes: **Actions → Render thiên nhiên → Run workflow**, ô "Bộ render".
 
 Caption đăng phim thiên nhiên ở [`caption-thien-nhien.md`](caption-thien-nhien.md) (đọc) và [`dang-bai.json`](dang-bai.json)
 (app đăng bài quét; có phim thiên nhiên và phim người que đăng qua `jobs-video/`, mỗi mục trỏ link tải ở Releases; bài ảnh châm ngôn/trend lưu ở `hinh-facebook/` của repo
