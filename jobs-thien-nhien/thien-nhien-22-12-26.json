@@ -1,0 +1,91 @@
+{
+  "ten": "thien-nhien-22-12-26",
+  "nguon": {
+    "repo": "nguyenhoangan1205/thien-nhien-hung-vy",
+    "nhanh": "claude/di-bo-rung-song-vui",
+    "commit": "fca8d3b6d62ccac33450399b04000553bd69f76b"
+  },
+  "nguyen_lieu": "nguyen-lieu/thien-nhien-22-12-26",
+  "phim": [
+    {
+      "ten_phim": "buoc-nhe-duong-rung-22-12",
+      "preset": "di-bo-rung-sv-07",
+      "tieu_de": "Bước Nhẹ Đường Rừng",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "buoc-nhe-duong-rung-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "dao-buoc-rung-sau-22-12",
+      "preset": "di-bo-rung-sv-02",
+      "tieu_de": "Dạo Bước Rừng Sâu",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "dao-buoc-rung-sau-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "di-qua-rung-la-22-12",
+      "preset": "di-bo-rung-sv-04",
+      "tieu_de": "Đi Qua Rừng Lá",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "di-qua-rung-la-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "loi-rung-binh-yen-22-12",
+      "preset": "di-bo-rung-sv-03",
+      "tieu_de": "Lối Rừng Bình Yên",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "loi-rung-binh-yen-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "rung-gia-lang-im-22-12",
+      "preset": "di-bo-rung-sv-08",
+      "tieu_de": "Rừng Già Lặng Im",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "rung-gia-lang-im-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "rung-xanh-mot-sang-22-12",
+      "preset": "di-bo-rung-sv-06",
+      "tieu_de": "Rừng Xanh Một Sáng",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "rung-xanh-mot-sang-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "rung-xanh-tam-an-22-12",
+      "preset": "di-bo-rung-sv-10",
+      "tieu_de": "Rừng Xanh Tâm An",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "rung-xanh-tam-an-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "rung-xanh-thenh-thang-22-12",
+      "preset": "di-bo-rung-sv-01",
+      "tieu_de": "Rừng Xanh Thênh Thang",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "rung-xanh-thenh-thang-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "theo-loi-mon-xanh-22-12",
+      "preset": "di-bo-rung-sv-09",
+      "tieu_de": "Theo Lối Mòn Xanh",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "theo-loi-mon-xanh-22-12.tar.gz"
+    },
+    {
+      "ten_phim": "tieng-rung-goi-ve-22-12",
+      "preset": "di-bo-rung-sv-05",
+      "tieu_de": "Tiếng Rừng Gọi Về",
+      "max_mb": 48,
+      "intro_end": 5.0,
+      "goi": "tieng-rung-goi-ve-22-12.tar.gz"
+    }
+  ]
+}
