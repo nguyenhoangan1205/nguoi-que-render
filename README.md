@@ -160,6 +160,7 @@ Xem đủ tuỳ chọn bằng `node tools/render-may.mjs --giup`.
 | Trang | Bộ render | Vì sao |
 | --- | --- | --- |
 | Project Hyperframes (phim thiên nhiên) | **Hyperframes** | Đúng bộ render phim được dựng cho |
+| Bundle Remotion (phim người que) | **Remotion**, qua `render.yml` | seek2mp4 không mount được, xem dưới |
 | Trang tự lo `window.seek(t)` | **seek2mp4** | Nhanh hơn nhiều, xem bảng dưới |
 
 [seek2mp4](https://github.com/TongDucThanhNam/seek2mp4) mở trang trong Chromium, điều khiển đồng hồ ảo rồi đưa thẳng
@@ -177,6 +178,16 @@ Phần phát media của project Hyperframes do runtime của Hyperframes lo, se
 - Trang Hyperframes mặc định render bằng Hyperframes. Muốn thử seek2mp4 thì `--bo-render seek2mp4`.
 - Render xong, script **đếm thời lượng đen**; đen từ 80% phim trở lên thì dừng và báo hỏng, không đăng.
   Phim vốn tối thật thì thêm `--cho-phep-den`.
+
+**Và seek2mp4 cũng chưa render được phim người que.** Engine `nguoi-que-video` là Remotion 4.0.534 (phim 3D dựng
+bằng Three.js), mà seek2mp4 có sẵn chế độ `--seek remotion` nên nhìn thì tưởng hợp — tiếng lại càng không lo, vì
+`render-film.mjs` đã tách sẵn ra `out/<ten>.aac` rồi mới ghép. Nhưng đóng gói bundle Remotion rồi thử thì seek2mp4
+**không mount nổi composition**, cả `Film` lẫn `Film3D`, đều dừng ở `did not mount within 30 s` (nới `--load-timeout`
+cũng vô ích, mốc 30 giây này ghi cứng trong seek2mp4). Lý do: sau khi gọi `remotion_setBundleMode`, seek2mp4 chờ
+`window.remotion_setFrame` bị thay bằng hàm khác mới coi là đã mount, mà ở Remotion 4.0.534 hàm đó giữ nguyên.
+Bundle không sai — seek2mp4 nhận diện theo cách hợp với bản Remotion cũ hơn. Đừng lách bằng cách đụng vào nội bộ
+Remotion; chờ seek2mp4 sửa thì hơn. Nên [`render.yml`](.github/workflows/render.yml) giữ nguyên Remotion, phim 3D
+vẫn chia 8 máy song song (đo trên máy không GPU: khoảng 1,6 giây một khung).
 
 Lần đầu chạy, script tự cài seek2mp4 vào `tools/.render/` (không đụng tới phần còn lại của máy) và tải runtime Electron
 khoảng 160 MB — kể cả khi phim này render bằng Hyperframes. seek2mp4 chạy Chromium **không có lớp cách ly (sandbox)**,
