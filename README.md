@@ -118,6 +118,52 @@ Workflow **Đăng video có sẵn** tạo bản Releases `<ten>-<số>` cho mỗ
 
 Muốn thay một video đã đăng (bản sửa), thêm `"thay_release": "<tag cũ>"` vào phiếu: workflow xoá Release cũ (kèm tag) rồi mới đăng bản mới, để app không hiện hai bản trùng tên.
 
+## Render trên máy (tools/render-may.mjs)
+
+Render ngay trên máy, ra đúng kết quả như workflow trên GitHub: render → đóng logo Sống Vui → nén cho vừa dung lượng
+→ đặt tên `<ten>-<ngay>-<thang>.mp4` theo giờ Việt Nam. Dùng khi muốn xem thử nhanh, hoặc khi GitHub Actions đang bận.
+
+```bash
+node tools/render-may.mjs <thư-mục-project | trang.html> [tuỳ chọn]
+```
+
+Bộ render là [seek2mp4](https://github.com/TongDucThanhNam/seek2mp4): nó mở trang trong Chromium, điều khiển đồng hồ ảo
+rồi đưa thẳng từng khung hình cho bộ mã hoá, không chụp màn hình từng tấm như cách cũ. Nó nhận thẳng project Hyperframes
+(phim thiên nhiên) và bundle Remotion, không phải sửa trang.
+
+**Cần có:** Node.js từ 22.12 và ffmpeg. Lần đầu chạy, script tự cài seek2mp4 vào `tools/.render/` (không đụng tới
+phần còn lại của máy) và tải runtime Electron khoảng 160 MB. Kiểm tra máy đủ đồ chưa:
+
+```bash
+node tools/render-may.mjs --kiem-tra
+```
+
+Thiếu ffmpeg thì cài: Windows `winget install Gyan.FFmpeg`, macOS `brew install ffmpeg`, Linux `sudo apt-get install -y ffmpeg`.
+
+**Ví dụ.** Một phim thiên nhiên, logo hiện sau khi tiêu đề mở đầu mờ đi (giây 5), nén cho vừa 28 MB:
+
+```bash
+node tools/render-may.mjs du-an/mua-rung-26-10 --intro 5 --max-mb 28
+```
+
+Một trang HTML rời, không đóng logo:
+
+```bash
+node tools/render-may.mjs trang.html --rong 1080 --cao 1920 --giay 30 --khong-logo
+```
+
+Khung hình và độ dài tự đọc từ `data-width` / `data-height` / `data-duration` trong `index.html`, hoặc từ `render.json`
+của gói nếu có; trang không có thì phải tự ghi `--rong --cao --giay`. Xem đủ tuỳ chọn bằng `node tools/render-may.mjs --giup`:
+`--logo noi|mo30|khong` (kiểu logo thiên nhiên hay kiểu người que), `--tieng <file.mp3>` (giọng đọc nằm ở file rời),
+`--motion-blur <n>` (nhoè chuyển động), `--bo-render hyperframes` (render bằng Hyperframes để so sánh).
+
+**Tốc độ.** Đo trên máy cloud không có GPU (gần giống máy của GitHub Actions), cùng một project 1920x1080, 30 fps, 10 giây:
+seek2mp4 **4,2 giây**, Hyperframes **22,9 giây**; hai bản hình gần như giống hệt (SSIM 0,995). Máy Windows có card NVIDIA
+còn nhanh hơn nhiều vì khung hình không rời GPU; máy Mac và Linux đi đường CPU như số đo ở trên.
+
+**Lưu ý.** seek2mp4 chạy Chromium **không có lớp cách ly (sandbox)**, tức là trang chạy gần như một chương trình trên máy.
+Chỉ render phim của mình, đừng render trang lạ tải từ nơi khác về.
+
 ## Cài đặt (một lần)
 
 Cần một token tên `RENDER_TOKEN` đặt ở **cả ba repo** (Settings → Secrets and variables → Actions → New repository secret). Tạo token tại GitHub → Settings → Developer settings → Fine-grained tokens, chọn các repo `nguoi-que-video`, `lam-phim-ve-tay` và `nguoi-que-render`, quyền **Contents: Read and write**.
