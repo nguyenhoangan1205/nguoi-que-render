@@ -2,11 +2,11 @@
   "ten": "2026-11-16-thu-56",
   "nguon": {
     "repo": "nguyenhoangan1205/lam-phim-ve-tay-di-chuyen",
-    "nhanh": "claude/cool-mccarthy-vd61vg",
-    "commit": "f133c46ce3211341309b02d5075077ff84241cec"
+    "nhanh": "main",
+    "commit": "90f2b21f8bf4af54396500a083524600f6e50703"
   },
-  "gui_luc": "2026-11-16T10:26:51Z",
+  "gui_luc": "2026-12-24T04:04:11Z",
   "du_an": "2026-11-16-thu-56",
-  "chay_thu": false,
+  "chay_thu": true,
   "phu_de": true
 }
