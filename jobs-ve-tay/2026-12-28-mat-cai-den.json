@@ -3,10 +3,10 @@
   "nguon": {
     "repo": "nguyenhoangan1205/lam-phim-ve-tay-di-chuyen",
     "nhanh": "claude/pensive-bell-hyw5dw",
-    "commit": "8dd26195cf5c5057c0815f5e356f2251c3fe5c0c"
+    "commit": "854e29b37d08a06f2982ba7fa28b1261cadb1c8b"
   },
-  "gui_luc": "2026-12-28T03:30:24Z",
+  "gui_luc": "2026-12-28T03:33:32Z",
   "du_an": "2026-12-28-mat-cai-den",
-  "chay_thu": true,
+  "chay_thu": false,
   "phu_de": true
 }
